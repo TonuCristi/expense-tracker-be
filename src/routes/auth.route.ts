@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import {
-  getLoggedUser,
+  getMe,
   login,
   logout,
   register,
@@ -16,6 +16,6 @@ router.post("/login", login);
 
 router.post("/logout", logout);
 
-router.get("/me", authMiddleware, getLoggedUser);
+router.get("/me", authMiddleware, getMe);
 
 export default router;

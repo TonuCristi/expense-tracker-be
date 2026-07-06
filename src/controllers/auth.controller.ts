@@ -32,13 +32,21 @@ export async function register(req: Request, res: Response) {
 
     const token = createToken(newUser.id);
 
+    const user = {
+      id: newUser._id,
+      username: newUser.username,
+      email: newUser.email,
+      createdAt: newUser.createdAt,
+    };
+
     res.cookie("token", token, {
       httpOnly: true,
       secure: config.nodeEnv === "production",
       sameSite: config.nodeEnv === "production" ? "none" : "lax",
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
-    res.status(201).json({ message: "Account created successfully!" });
+
+    res.status(201).json({ user, message: "Account created successfully!" });
   } catch (error) {
     if (error instanceof ZodError) {
       return res.status(400).json({ message: error.issues[0].message });
@@ -79,6 +87,13 @@ export async function login(req: Request, res: Response) {
 
     const token = createToken(foundUser._id);
 
+    const user = {
+      id: foundUser._id,
+      username: foundUser.username,
+      email: foundUser.email,
+      createdAt: foundUser.createdAt,
+    };
+
     res.cookie("token", token, {
       httpOnly: true,
       secure: config.nodeEnv === "production",
@@ -86,7 +101,7 @@ export async function login(req: Request, res: Response) {
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
 
-    res.status(200).json({ message: "Logged in successfully!" });
+    res.status(200).json({ user, message: "Logged in successfully!" });
   } catch (error) {
     if (error instanceof Error) {
       return res.status(400).json({ message: error.message });
@@ -126,14 +141,10 @@ export async function logout(req: Request, res: Response) {
   }
 }
 
-export async function getLoggedUser(req: Request, res: Response) {
+export async function getMe(req: Request, res: Response) {
   const token = req.cookies.token;
 
   try {
-    if (!token) {
-      throw new Error("Not authenticated!");
-    }
-
     const decoded = verifyToken(token);
 
     const userId = decoded.id;
