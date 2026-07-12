@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { ZodError } from "zod";
 
 import { verifyToken } from "../utils/verifyToken.js";
+import { WalletModel } from "../models/wallet.model.js";
+import { walletSchema } from "../schemas/wallet.schema.js";
 
 export async function addWallet(req: Request, res: Response) {
   const body = req.body;
@@ -13,7 +15,19 @@ export async function addWallet(req: Request, res: Response) {
 
     const userId = decoded.id;
 
-    res.status(201).json({ message: "Wallet added successfully!" });
+    await walletSchema.parseAsync(body);
+
+    const newWallet = await WalletModel.create({ ...body, userId });
+
+    const wallet = {
+      id: newWallet._id,
+      name: newWallet.name,
+      currency: newWallet.currency,
+      balance: newWallet.balance,
+      createdAt: newWallet.createdAt,
+    };
+
+    res.status(201).json({ wallet, message: "Wallet added successfully!" });
   } catch (error) {
     if (error instanceof ZodError) {
       return res.status(400).json({ message: error.issues[0].message });
@@ -28,8 +42,6 @@ export async function addWallet(req: Request, res: Response) {
 }
 
 export async function getWallets(req: Request, res: Response) {
-  const queryParams = req.query;
-
   try {
     const token = req.cookies.token;
 
@@ -37,7 +49,17 @@ export async function getWallets(req: Request, res: Response) {
 
     const userId = decoded.id;
 
-    res.status(201).json({ expenses: [] });
+    const foundWallets = await WalletModel.find({ userId }).lean();
+
+    const mappedWallets = foundWallets.map((wallet) => ({
+      id: wallet._id,
+      name: wallet.name,
+      currency: wallet.currency,
+      balance: wallet.balance,
+      createdAt: wallet.createdAt,
+    }));
+
+    res.status(201).json({ wallets: mappedWallets });
   } catch (error) {
     if (error instanceof Error) {
       return res.status(400).json({ message: error.message });
