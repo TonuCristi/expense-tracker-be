@@ -1,10 +1,16 @@
 import { Router } from "express";
 
-import { addWallet, getWallets } from "../controllers/wallets.controller.js";
+import {
+  addWallet,
+  deleteWallet,
+  getWallets,
+} from "../controllers/wallets.controller.js";
 
 const router = Router();
 
 router.post("/", addWallet);
+
+router.delete("/:walletId", deleteWallet);
 
 router.get("/", getWallets);
 
