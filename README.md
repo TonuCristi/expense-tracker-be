@@ -1,6 +1,6 @@
 # 💰 Expense Tracker (Backend)
 
-Backend service for an expense tracking application where users create accounts, authenticate, and manage their wallets. This API handles business logic, authentication.
+Backend service for an expense tracking application where users create accounts, authenticate, and manage their wallets. This API handles business logic and authentication.
 
 ## 🚀 Features
 
